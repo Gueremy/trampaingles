@@ -15,6 +15,10 @@ with TestClient(app) as client:
     assert r.status_code==200,r.text
     ocr=r.json();assert 'mobile' in ocr['text'].lower(),ocr
     with (out/'synthetic-audio.wav').open('rb') as f:r=client.post('/api/transcribe',files={'file':f})
+    if r.status_code!=200:
+        # CI-only diagnostic using a synthetic file, never private uploads.
+        from app import transcribe
+        transcribe((out/'synthetic-audio.wav').read_bytes())
     assert r.status_code==200,r.text
     audio=r.json();assert audio['text'].strip(),audio
     r=client.post('/api/llm',json={'text':'Hello','action':'translate'})
