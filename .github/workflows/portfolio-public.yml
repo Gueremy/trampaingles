@@ -1,0 +1,32 @@
+name: Portfolio public QA
+on:
+  push:
+    branches: [qa/contextai-lab]
+    paths: [portfolio-lab/public_portfolio_qa.py, .github/workflows/portfolio-public.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Gueremy/machin-learning-ev4
+          ref: 2388913e3f1595ac051c8e5a112d128595ed3216
+          path: neuro
+          sparse-checkout: evidencias/ejemplos
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install httpx==0.27.2 playwright==1.61.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python portfolio-lab/public_portfolio_qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-public-evidence
+          path: portfolio-public-evidence
+          retention-days: 30
