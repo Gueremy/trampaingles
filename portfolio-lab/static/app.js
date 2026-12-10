@@ -37,6 +37,7 @@ $('#organize').onclick = () => run(async () => {
   status.textContent = 'Información organizada.';
 });
 for (const [button, action] of [['#translate','translate'],['#explain','explain']]) $(button).onclick = () => run(async () => {
+  if (source.value.length > 4000) throw new Error('El LLM local admite hasta 4.000 caracteres. Selecciona un fragmento más breve.');
   const data = await api('/api/llm', {text:source.value, action}); result.textContent = data.text; status.textContent = data.engine;
 });
 $('#example').onclick = () => { source.value = 'Proyecto: portal de servicios comunitarios.\nObjetivo: mejorar navegación y accesibilidad.\nTarea: revisar el menú móvil.\nResponsable: equipo de diseño.\nPendiente: enviar informe el viernes.'; remember(); status.textContent = 'Notas ficticias cargadas. Puedes editarlas.'; };
