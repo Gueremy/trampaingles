@@ -67,6 +67,7 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT/f'salmotrack-{width}.png'),full_page=True)
         report['responsive'].append({'app':'salmotrack','width':width,'overflow':overflow})
     page.get_by_role('button',name='PONTON-01',exact=False).click()
+    page.get_by_role('button',name='2D',exact=True).click()
     page.get_by_text('SILO-ALIM-01',exact=False).first.wait_for()
     page.screenshot(path=str(OUT/'salmotrack-zone.png'),full_page=True)
     page.goto(NEURO,timeout=100000)
