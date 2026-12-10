@@ -87,7 +87,7 @@ with sync_playwright() as p:
     page.locator('#login-email').fill('juan.estudiante@universidad.cl')
     page.locator('#login-password').fill('est123')
     page.get_by_role('button',name='Ingresar',exact=True).click()
-    page.wait_for_function("location.pathname !== '/login.html'")
+    page.wait_for_url('**/estudiante.html')
     for width in [360,390,768,1024,1440,1920]:
         page.set_viewport_size({'width':width,'height':1000})
         overflow=page.evaluate('document.documentElement.scrollWidth > window.innerWidth')
