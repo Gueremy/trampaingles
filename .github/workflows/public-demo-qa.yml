@@ -1,0 +1,26 @@
+name: Public demo QA
+on:
+  workflow_dispatch:
+  push:
+    branches: [qa/contextai-lab]
+    paths: [portfolio-lab/public_qa.py, .github/workflows/public-demo-qa.yml]
+permissions:
+  contents: read
+jobs:
+  public-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install httpx==0.27.2 Pillow==12.2.0 playwright==1.61.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python portfolio-lab/public_qa.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-render-evidence
+          path: public-evidence
+          retention-days: 30
