@@ -10,6 +10,7 @@ SALMO='https://gbdev-salmotrack-demo.onrender.com'
 API='https://gbdev-salmotrack-api.onrender.com'
 NEURO='https://neuroscan-ai-zvx1.onrender.com'
 DISPO='https://dispodocente-demo-9wlz.onrender.com'
+TERRA='https://gbdev-terra-lab.onrender.com'
 client=httpx.Client(timeout=100,follow_redirects=True)
 report={'checks':[],'responsive':[],'environment':'public HTTPS deployments'}
 
@@ -25,7 +26,7 @@ def ready(base,path='/health'):
         time.sleep(10)
     raise AssertionError('Not ready: '+base)
 
-for base in [API,NEURO,DISPO]: ready(base)
+for base in [API,NEURO,DISPO,TERRA]: ready(base)
 ready(DISPO,'/ready')
 r=client.post(API+'/auth/login',data={'username':'demo@example.invalid','password':'DemoSoloLectura2026!'})
 assert r.status_code==200,r.status_code
@@ -94,6 +95,17 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT/f'dispodocente-{width}.png'),full_page=True)
         report['responsive'].append({'app':'dispodocente','width':width,'overflow':overflow})
     report['checks'].append({'app':'dispodocente','student_login':True,'page':page.url,'scope':'read-only browsing; no messages or tickets sent'})
+    page.goto(TERRA,timeout=100000)
+    page.get_by_role('button',name='Simular asignación',exact=True).click()
+    page.locator('#result').filter(has_text='100 unidades ficticias').wait_for()
+    for width in [360,390,768,1024,1440,1920]:
+        page.set_viewport_size({'width':width,'height':1000})
+        overflow=page.evaluate('document.documentElement.scrollWidth > window.innerWidth')
+        page.screenshot(path=str(OUT/f'terra-{width}.png'),full_page=True)
+        report['responsive'].append({'app':'terra_lab','width':width,'overflow':overflow})
+    page.get_by_role('button',name='Borrar simulación',exact=True).click()
+    assert 'El resultado aparecerá aquí.' in page.locator('#result').inner_text()
+    report['checks'].append({'app':'terra_lab','simulation':True,'no_financial_transaction':True,'clear':True})
     ctx.close();browser.close()
 (OUT/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 assert not any(row['overflow'] for row in report['responsive']), 'Horizontal overflow found; see report'
