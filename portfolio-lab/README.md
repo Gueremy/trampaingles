@@ -41,6 +41,8 @@ Límites: 12 MB por petición, 8 MB por imagen, 10 megapíxeles, 10 MB y 60 s de
 
 ## Render
 
+Demo pública verificada: https://gbdev-contextai-demo.onrender.com . Organizador, OCR Tesseract, memoria y borrado pasaron una prueba remota con seis resoluciones. Audio y LLM no están habilitados en este servicio gratuito; se validaron como motores locales en CI.
+
 Dockerfile con Tesseract, usuario sin privilegios y servidor sobre PORT. Whisper/LLM desactivados sin modelos. No declarar esas capacidades en Render sin verificar recursos e inferencia remota. Publicar desde un repositorio independiente; pendiente crearlo porque la conexión disponible no expone creación de repositorios y el navegador no tenía sesión GitHub. No se modificó main del proyecto original ni se creó un servicio de pago.
 
 ## CI aislado
@@ -48,3 +50,5 @@ Dockerfile con Tesseract, usuario sin privilegios y servidor sobre PORT. Whisper
 Fuentes candidatas en qa/contextai-lab/portfolio-lab del repositorio original, sin cambios a main. El workflow prueba motores Linux y navegador con contenido sintetico. PyAV se fija en 17.0.1, la version utilizada por la prueba local; PyAV 19 rompe el decodificador de Faster Whisper 1.2.1. Esta rama no sustituye al repositorio independiente final.
 
 CI verificado: https://github.com/Gueremy/trampaingles/actions/runs/48441587513 (17 pruebas API, motores reales y seis resoluciones). Artefacto con capturas/video: https://github.com/Gueremy/trampaingles/actions/runs/48441587513/artifacts/16352940629 . El LLM admite 4.000 caracteres y usa instrucciones de transformacion explicitas; una muestra aprobada no certifica calidad general de traduccion.
+
+Evidencia de la versión pública: https://github.com/Gueremy/trampaingles/actions/runs/48473688151/artifacts/16367631064 . Esta evidencia contiene capturas y video reales de Render.
