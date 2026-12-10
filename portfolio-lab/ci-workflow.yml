@@ -1,0 +1,43 @@
+name: ContextAI isolated engines and browser
+on:
+  push:
+    branches: [qa/contextai-lab]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: portfolio-lab
+    env:
+      ENABLE_LOCAL_LLM: '1'
+      OLLAMA_MODEL: qwen2.5:0.5b
+      OCR_LANGUAGES: eng
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng espeak fonts-dejavu-core
+      - run: pip install -r requirements-audio.txt pytest playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Prepare local models without payment APIs
+        run: |
+          python -c "from faster_whisper import WhisperModel; WhisperModel('tiny', device='cpu', compute_type='int8')"
+          docker run -d --name contextai-ollama -p 127.0.0.1:11434:11434 ollama/ollama
+          docker exec contextai-ollama ollama pull qwen2.5:0.5b
+      - run: python -m pytest tests -q --junitxml=ci-evidence/api.xml
+      - run: python ci_integration.py
+      - name: Run real browser flows
+        run: |
+          python -m uvicorn app:app --host 127.0.0.1 --port 8765 --no-proxy-headers > ci-evidence/server.log 2>&1 &
+          python -c "import urllib.request,time; [(time.sleep(.2)) for _ in range(10)]; print(urllib.request.urlopen('http://127.0.0.1:8765/health').status)"
+          python ci_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contextai-ci-evidence
+          path: portfolio-lab/ci-evidence/

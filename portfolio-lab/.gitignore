@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+build/
+dist/
+*.spec
+*.wav
+results.xml
+audio-result.json
+binary-test.json
+ocr-test.png
+source-preview.html
